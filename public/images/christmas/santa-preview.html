@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa animation preview (standalone)</title>
+<style>
+  /* Standalone preview. Uses only santa.png from this same folder. */
+  :root {
+    --w: 360px;            /* on-screen width of Santa (image is 600x334) */
+    --h: calc(var(--w) * 334 / 600);
+    --cross: 9s;           /* time to cross the screen */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: linear-gradient(#0b1528, #1b2f55);
+    font-family: system-ui, sans-serif; color: #fff;
+  }
+
+  /* ---- Moving rig: crosses left -> right ---- */
+  .rig {
+    position: absolute; top: 28%;
+    width: var(--w); height: var(--h);
+    left: calc(var(--w) * -1.3);
+    animation: cross calc(var(--cross) / 0.65) linear infinite;
+    will-change: transform;
+  }
+  .rig.once { animation: cross-once var(--cross) linear 1; }
+  @keyframes cross {
+    0%   { transform: translateX(0) rotate(-2deg); }
+    /* travel takes the first 65% of the cycle, then it waits off-screen */
+    65% { transform: translateX(calc(100vw + var(--w) * 1.6)) rotate(2deg); }
+    100% { transform: translateX(calc(100vw + var(--w) * 1.6)) rotate(2deg); }
+  }
+  @keyframes cross-once {
+    0%   { transform: translateX(0) rotate(-2deg); }
+    100% { transform: translateX(calc(100vw + var(--w) * 1.6)) rotate(2deg); }
+  }
+
+  /* gentle overall float */
+  .float { position: absolute; inset: 0; animation: float 2.2s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  /* ---- Three layers cut from the same picture ---- */
+  .layer {
+    position: absolute; inset: 0;
+    background: url("santa.png") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  /* 1) Sleigh + Santa (left ~48%): slow glide */
+  .sleigh {
+    clip-path: inset(0 51% 0 0);
+    transform-origin: 30% 80%;
+    animation: glide 2.2s ease-in-out infinite;
+  }
+  @keyframes glide { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(3px) rotate(-0.6deg); } }
+
+  /* 2) Reindeer (right ~53%): gallop leap, pivots near the harness */
+  .deer {
+    clip-path: inset(0 0 0 47%);
+    transform-origin: 48% 55%;
+    animation: gallop 0.55s ease-in-out infinite;
+  }
+  @keyframes gallop {
+    0%,100% { transform: translateY(0)    rotate(1.8deg); }
+    50%     { transform: translateY(-7px) rotate(-1.8deg); }
+  }
+
+  /* 3) Santa's hat: flutters in the wind, anchored where it meets the head */
+  .hat {
+    clip-path: inset(20% 71% 68% 17%);
+    transform-origin: 23% 32%;
+    animation: flutter 0.9s ease-in-out infinite;
+  }
+  @keyframes flutter {
+    0%,100% { transform: rotate(-4deg) skewX(-5deg); }
+    50%     { transform: rotate(5deg)  skewX(6deg); }
+  }
+
+  /* ---- Sparkles + snow trail behind the sleigh (left edge of the rig) ---- */
+  .trail { position: absolute; right: 100%; top: 0; width: 220px; height: 100%; pointer-events: none; }
+  .trail i {
+    position: absolute; width: 6px; height: 6px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 8px 2px rgba(255,236,160,.9);
+    opacity: 0; animation: sparkle 1.6s ease-out infinite;
+  }
+  @keyframes sparkle {
+    0%   { opacity: 0; transform: translate(0,0) scale(.4); }
+    15%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-90px, var(--dy)) scale(1.1); }
+  }
+  .trail i:nth-child(1)  { right: 0;   top: 55%; --dy: 10px;  animation-delay: 0s;   }
+  .trail i:nth-child(2)  { right: 6px; top: 65%; --dy: 25px;  animation-delay: .2s;  background:#ffe28a; }
+  .trail i:nth-child(3)  { right: 0;   top: 45%; --dy: -8px;  animation-delay: .4s;  }
+  .trail i:nth-child(4)  { right: 4px; top: 75%; --dy: 30px;  animation-delay: .6s;  background:#ffe28a; }
+  .trail i:nth-child(5)  { right: 0;   top: 60%; --dy: 0px;   animation-delay: .8s;  }
+  .trail i:nth-child(6)  { right: 8px; top: 50%; --dy: -16px; animation-delay: 1s;   background:#ffe28a; }
+  .trail i:nth-child(7)  { right: 2px; top: 70%; --dy: 18px;  animation-delay: 1.2s; }
+  .trail i:nth-child(8)  { right: 0;   top: 58%; --dy: 6px;   animation-delay: 1.4s; background:#ffe28a; }
+
+  /* ---- Preview controls (not part of the final effect) ---- */
+  .bar {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center;
+    background: rgba(255,255,255,.1); backdrop-filter: blur(6px);
+    padding: 10px 16px; border-radius: 12px; font-size: 14px;
+  }
+  .bar button { cursor: pointer; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; background: #ea580c; color: #fff; }
+  .bar label { display: flex; gap: 8px; align-items: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rig, .float, .layer, .trail i { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="rig" id="rig">
+  <div class="float">
+    <div class="layer sleigh"></div>
+    <div class="layer deer"></div>
+    <div class="layer hat"></div>
+  </div>
+  <div class="trail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<div class="bar">
+  <button id="fly">Fly now</button>
+  <label>Size <input id="size" type="range" min="200" max="700" value="360"></label>
+  <label>Crossing time <input id="speed" type="range" min="4" max="20" value="9"> <span id="sv">9s</span></label>
+</div>
+
+<script>
+  var rig = document.getElementById('rig');
+  var root = document.documentElement;
+  document.getElementById('size').oninput = function () { root.style.setProperty('--w', this.value + 'px'); };
+  document.getElementById('speed').oninput = function () {
+    root.style.setProperty('--cross', this.value + 's');
+    document.getElementById('sv').textContent = this.value + 's';
+  };
+  // "Fly now": restart the crossing immediately
+  document.getElementById('fly').onclick = function () {
+    rig.style.animation = 'none'; void rig.offsetWidth; rig.style.animation = '';
+  };
+</script>
+</body>
+</html>
