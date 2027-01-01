@@ -12,7 +12,7 @@
  */
 export const CHRISTMAS = {
   /** Master switch. false = nothing renders at all. */
-  enabled: true,
+  enabled: false,
 
   /** Optional date window (YYYY-MM-DD, inclusive). Use null for no limit. */
   activeFrom: null as string | null,
