@@ -7,6 +7,7 @@ import JsonLd from "@/components/JsonLd";
 import { site, assetUrl } from "@/lib/site";
 import { organizationJsonLd, websiteJsonLd, localBusinessJsonLd } from "@/lib/seo";
 import ChristmasDecor from "@/components/christmas"; // XMAS: remove this line (and the <ChristmasDecor /> line below) after the season
+import NewYearDecor from "@/components/newyear"; // NEWYEAR: remove this line (and the <NewYearDecor /> line below) after the season
 
 const ogImage = assetUrl("/images/marketing-landing-1.jpeg");
 
@@ -98,6 +99,7 @@ export default function RootLayout({
         <main id="main" className="overflow-x-clip">{children}</main>
         <Footer />
         <ChristmasDecor /> {/* XMAS: seasonal decoration, see components/christmas/config.ts */}
+        <NewYearDecor /> {/* NEWYEAR: seasonal decoration, see components/newyear/config.ts */}
       </body>
     </html>
   );
